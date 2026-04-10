@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+
+  achat_en_ligne:
+    build: .
+    container_name: achat_en_ligne_ms
+    ports:
+      - "8085:8084"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-achat:3306/achat_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=passer123
+      - SPRING_DATA_REDIS_HOST=redis-achat
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_CACHE_TYPE=redis
+    depends_on:
+      mysql-achat:
+        condition: service_healthy
+      redis-achat:
+        condition: service_healthy
+    networks:
+      - hotel-network
+    restart: on-failure
+
+  mysql-achat:
+    image: mysql:8.0
+    container_name: mysql-achat
+    ports:
+      - "3308:3306"          # port différent pour éviter le conflit avec l'autre MySQL
+    environment:
+      - MYSQL_ROOT_PASSWORD=passer123
+      - MYSQL_DATABASE=achat_db
+    volumes:
+      - mysql-achat-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-ppasser123"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    networks:
+      - hotel-network
+
+  redis-achat:
+    image: redis:7.0
+    container_name: redis-achat
+    ports:
+      - "6380:6379"          # port différent pour éviter le conflit avec l'autre Redis
+    volumes:
+      - redis-achat-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hotel-network
+
+volumes:
+  mysql-achat-data:
+  redis-achat-data:
+
+networks:
+  hotel-network:
+    driver: bridge
