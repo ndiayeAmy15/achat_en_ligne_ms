@@ -6,7 +6,7 @@ VOLUME /tmp
 WORKDIR /app
 
 # 3. Copie votre .jar (produit par Maven) dans le conteneur
-COPY target/achat-en-ligne-ms-0.0.1-SNAPSHOT.jar achat_en_ligne.jar
+COPY achat-en-ligne-ms-0.0.1-SNAPSHOT.jar achat_en_ligne.jar
 
 # 4. Indique que l'application écoute sur le port 8080
 EXPOSE 8084
