@@ -23,6 +23,7 @@ public class UserAccount {
     private String password;
     @NotNull(message = "L'username ne doit pas etre null")
     private String username;
+    private String keycloakId;
 //    private List<Achats> achats;
 //    private List<Ventes> ventes;
 }

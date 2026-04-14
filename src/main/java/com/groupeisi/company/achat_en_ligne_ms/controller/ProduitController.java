@@ -1,14 +1,13 @@
 package com.groupeisi.company.achat_en_ligne_ms.controller;
 
 import com.groupeisi.company.achat_en_ligne_ms.dto.Produits;
-import com.groupeisi.company.achat_en_ligne_ms.repository.IProduitRepository;
 import com.groupeisi.company.achat_en_ligne_ms.service.IProduitService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
-import org.springframework.stereotype.Controller;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,7 +19,11 @@ public class ProduitController {
     private final IProduitService produitService;
 
     @GetMapping
-    public ResponseEntity<List<Produits>> getProduits(){ return new ResponseEntity<>(produitService.getProduit(), HttpStatus.OK); }
+    public ResponseEntity<List<Produits>> getProduits(@AuthenticationPrincipal Jwt jwt) {
+        String username = jwt.getClaimAsString("preferred_username");
+        // username = "testuser" — vous savez qui fait la requête
+        return new ResponseEntity<>(produitService.getProduit(), HttpStatus.OK);
+    }
 
     @GetMapping("/{ref}")
     public ResponseEntity<Produits> getProduitByRef(@PathVariable  String ref){return new ResponseEntity<>(produitService.getByRef(ref),HttpStatus.OK);}

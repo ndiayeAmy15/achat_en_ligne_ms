@@ -43,6 +43,7 @@ services:
     networks:
       - hotel-network
 
+
   redis-achat:
     image: redis:7.0
     container_name: redis-achat
